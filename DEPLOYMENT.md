@@ -173,6 +173,17 @@ What to look for:
 - `Failed to send reminders to ...` — a Telegram API error while sending; the bot retries in a minute.
 - `User ... blocked the bot` — the user blocked the bot, their reminders are skipped.
 
+### Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `status` shows `activating (auto-restart)` with `status=203/EXEC` | systemd can't find the executable in `ExecStart` | Check the paths in the `.service` file: `ExecStart` and `WorkingDirectory` must point to `/opt/bdayreminderbot/app/...`. Then `daemon-reload` and `restart` |
+| `inactive (dead)` | The service was never started | `sudo systemctl enable --now bdayreminderbot` |
+| `TelegramConflictError` in logs | Another instance with the same token is running (tmux, a terminal, your local machine) | Find it with `ps aux \| grep "python -m bot"` and stop it |
+| `BOT_TOKEN is not set` in logs | `.env` is missing or not in `WorkingDirectory` | Create `/opt/bdayreminderbot/app/.env` (step 3.5) |
+
+After any change to the `.service` file run `sudo systemctl daemon-reload` before restarting.
+
 ### Updating
 
 ```bash
